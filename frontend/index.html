@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Analytics System</title>
+    <!-- Premium Fonts: Playfair Display (Serif headings) and Inter (Sans body) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Palette extracted from Light Mode images */
+            --bg-color: #f7fbf9;
+            /* Very pale mint/cream */
+            --text-primary: #0f291e;
+            /* Deep dark green/black */
+            --text-secondary: #52665d;
+            --accent-green: #1a4d2e;
+            /* Dark elegant green for buttons */
+            --accent-green-hover: #143d24;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Typography Override for Headings */
+        h1,
+        h2,
+        h3,
+        .brand {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .logout-link {
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .logout-link:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Layout --- */
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* --- Auth Screen (Centered) --- */
+        .auth-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid #f0f0f0;
+        }
+
+        .auth-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .auth-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* --- Dashboard Grid --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Sidebar Nav */
+        .side-nav {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid transparent;
+        }
+
+        .nav-btn:hover {
+            background: #f0fdf4;
+            color: var(--accent-green);
+        }
+
+        .nav-btn.active {
+            background: #f0fdf4;
+            color: var(--accent-green);
+            border-color: #dcfce7;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid #f0f0f0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .hero-text {
+            font-size: 2.5rem;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        .sub-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        /* --- Forms --- */
+        .form-row {
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            background: #f8fafc;
+            /* Very light gray */
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-green);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(26, 77, 46, 0.1);
+        }
+
+        /* --- Buttons --- */
+        .btn-primary {
+            background-color: var(--accent-green);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-green-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 77, 46, 0.2);
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            color: var(--accent-green);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* --- Result Boxes --- */
+        .result-panel {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 12px;
+            background: #f0fdf4;
+            /* Light green bg */
+            border: 1px solid #dcfce7;
+            display: none;
+            text-align: center;
+        }
+
+        .result-panel h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--accent-green);
+        }
+
+        /* Utils */
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Auth Layout -->
+    <div id="auth-view" class="auth-wrapper">
+        <div class="auth-card">
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Access your personalized analytics dashboard.</p>
+
+            <!-- Login -->
+            <div id="login-form">
+                <div class="form-row">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="admin">
+                </div>
+                <div class="form-row">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" onclick="login()">Sign In</button>
+                <p style="margin-top: 20px; color: var(--text-secondary); font-size: 0.9rem;">
+                    No account? <button class="btn-link" onclick="toggleAuth('register')">Create one</button>
+                </p>
+            </div>
+
+            <!-- Register -->
+            <div id="register-form" class="hidden">
+                <div class="form-row">
+                    <label>Username</label>
+                    <input type="text" id="reg-username">
+                </div>
+                <div class="form-row">
+                    <label>Email</label>
+                    <input type="email" id="reg-email">
+                </div>
+                <div class="form-row">
+                    <label>Password</label>
+                    <input type="password" id="reg-password">
+                </div>
+                <div class="form-row">
+                    <label>Role</label>
+                    <select id="reg-role">
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="register()">Create Account</button>
+                <p style="margin-top: 20px; color: var(--text-secondary); font-size: 0.9rem;">
+                    Have an account? <button class="btn-link" onclick="toggleAuth('login')">Sign In</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Layout -->
+    <div id="dashboard-view" class="hidden">
+        <header>
+            <div class="brand">
+                <!-- Icon -->
+                <div
+                    style="width:32px; height:32px; background:var(--accent-green); border-radius:6px; display:flex; align-items:center; justify-content:center; color:white; margin-right:5px;">
+                    <span style="font-family:'Inter'; font-weight:700;">E</span>
+                </div>
+                EduAnalytics
+            </div>
+            <div class="user-nav">
+                <span id="display-username">J. Doe</span>
+                <span class="logout-link" onclick="logout()">Sign Out</span>
+            </div>
+        </header>
+
+        <div class="main-container dashboard-grid">
+            <!-- Side Nav -->
+            <div class="side-nav">
+                <div class="nav-btn active" onclick="nav('risk')" id="nav-risk">
+                    <span class="nav-icon">📊</span> Risk Analysis
+                </div>
+                <div class="nav-btn" onclick="nav('placement')" id="nav-placement">
+                    <span class="nav-icon">🎯</span> Career Predictor
+                </div>
+                <div class="nav-btn" onclick="nav('scholarship')" id="nav-scholarship">
+                    <span class="nav-icon">🎓</span> Scholarship Check
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <main>
+                <!-- Risk Section -->
+                <div id="section-risk" class="content-card">
+                    <h2 class="hero-text">Academic Risk Assessment</h2>
+                    <p class="sub-text">Analyze performance metrics to identify potential risks early. Our ML model
+                        evaluates CGPA, attendance, and backlogs.</p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-row">
+                            <label>CGPA (0-10)</label>
+                            <input type="number" id="risk-cgpa" step="0.1" placeholder="e.g. 7.5">
+                        </div>
+                        <div class="form-row">
+                            <label>Attendance (%)</label>
+                            <input type="number" id="risk-attendance" placeholder="e.g. 85">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label>Current Backlogs</label>
+                        <input type="number" id="risk-backlogs" value="0">
+                    </div>
+
+                    <button class="btn-primary" onclick="predictRisk()" style="max-width: 300px;">Analyze Risk
+                        Profile</button>
+
+                    <div id="risk-result" class="result-panel"></div>
+                </div>
+
+                <!-- Placement Section -->
+                <div id="section-placement" class="content-card hidden">
+                    <h2 class="hero-text">Career Path Predictor</h2>
+                    <p class="sub-text">Based on your technical and soft skills, see where you fit best in the industry.
+                    </p>
+
+                    <div class="form-row">
+                        <label>Current CGPA</label>
+                        <input type="number" id="place-cgpa" step="0.1" placeholder="8.0">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-row">
+                            <label>Coding Skill (1-10)</label>
+                            <input type="number" id="place-coding" max="10" placeholder="e.g. 8">
+                        </div>
+                        <div class="form-row">
+                            <label>Communication (1-10)</label>
+                            <input type="number" id="place-comm" max="10" placeholder="e.g. 7">
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" onclick="predictPlacement()" style="max-width: 300px;">Predict Career
+                        Role</button>
+                    <div id="place-result" class="result-panel"></div>
+                </div>
+
+                <!-- Scholarship Section -->
+                <div id="section-scholarship" class="content-card hidden">
+                    <h2 class="hero-text">Financial Aid Calculator</h2>
+                    <p class="sub-text">Determine your eligibility for merit-based and need-based scholarships
+                        instantly.</p>
+
+                    <div class="form-row">
+                        <label>Cumulative GPA</label>
+                        <input type="number" id="schol-cgpa" step="0.1" placeholder="9.0">
+                    </div>
+                    <div class="form-row">
+                        <label>Annual Family Income (Lakhs)</label>
+                        <input type="number" id="schol-income" step="0.1" placeholder="4.5">
+                    </div>
+
+                    <button class="btn-primary" onclick="predictScholarship()" style="max-width: 300px;">Check
+                        Eligibility</button>
+                    <div id="schol-result" class="result-panel"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+        let token = "";
+
+        function nav(id) {
+            document.querySelectorAll('.content-card').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`section-${id}`).classList.remove('hidden');
+            document.getElementById(`nav-${id}`).classList.add('active');
+            document.querySelectorAll('.result-panel').forEach(el => el.style.display = 'none');
+        }
+
+        function toggleAuth(mode) {
+            if (mode === 'register') {
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('register-form').classList.remove('hidden');
+            } else {
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('register-form').classList.add('hidden');
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const role = document.getElementById('reg-role').value;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, role })
+                });
+                if (res.ok) { alert("Registration Successful. Please Login."); toggleAuth('login'); }
+                else { alert("Error: " + (await res.json()).detail); }
+            } catch (e) { alert("Network Error: " + e.message); }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+
+            try {
+                const res = await fetch(`${API_URL}/auth/token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    token = data.access_token;
+                    document.getElementById('auth-view').style.display = 'none';
+                    document.getElementById('dashboard-view').classList.remove('hidden');
+                    document.getElementById('display-username').innerText = username;
+                } else {
+                    const err = await res.json();
+                    alert("Login Failed: " + (err.detail || "Check credentials"));
+                }
+            } catch (e) { alert("Network Error: " + e.message); }
+        }
+
+        function logout() { location.reload(); }
+
+        async function predictRisk() {
+            const cgpa = document.getElementById('risk-cgpa').value;
+            const attendance = document.getElementById('risk-attendance').value;
+            const backlogs = document.getElementById('risk-backlogs').value;
+
+            const res = await fetch(`${API_URL}/analytics/predict/risk?cgpa=${cgpa}&attendance=${attendance}&backlogs=${backlogs}`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const div = document.getElementById('risk-result');
+            div.style.display = 'block';
+
+            div.innerHTML = `
+            <h3>${data.is_at_risk ? 'At Risk ⚠️' : 'You are Safe ✅'}</h3>
+            <p style="font-size:1.1rem; color:var(--text-secondary);">Risk Probability: <strong>${(data.risk_probability * 100).toFixed(1)}%</strong></p>
+            ${data.is_at_risk ? '<p style="color:#ef4444; margin-top:10px;">Recommendation: Improve attendance and clear backlogs immediately.</p>' : ''}
+        `;
+        }
+
+        async function predictPlacement() {
+            const cgpa = document.getElementById('place-cgpa').value;
+            const coding = document.getElementById('place-coding').value;
+            const comm = document.getElementById('place-comm').value;
+
+            const res = await fetch(`${API_URL}/analytics/predict/placement?cgpa=${cgpa}&coding_skills=${coding}&communication=${comm}`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const div = document.getElementById('place-result');
+            div.style.display = 'block';
+
+            div.innerHTML = `
+            <h3>Predicted Role: ${data.predicted_role}</h3>
+            <p style="font-size:1.1rem; color:var(--text-secondary);">Based on your skill profile analysis.</p>
+        `;
+        }
+
+        async function predictScholarship() {
+            const cgpa = document.getElementById('schol-cgpa').value;
+            const income = document.getElementById('schol-income').value;
+
+            const res = await fetch(`${API_URL}/analytics/predict/scholarship?cgpa=${cgpa}&family_income=${income}`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const div = document.getElementById('schol-result');
+            div.style.display = 'block';
+
+            div.innerHTML = `
+            <h3>${data.is_eligible ? 'Eligible for Scholarship 🎉' : 'Not Eligible'}</h3>
+            <p style="font-size:1.1rem; color:var(--text-secondary);">${data.is_eligible ? 'You meet the merit and income criteria.' : 'You do not meet the current criteria.'}</p>
+        `;
+        }
+    </script>
+
+</body>
+
+</html>

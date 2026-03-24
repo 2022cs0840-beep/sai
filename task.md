@@ -1,0 +1,28 @@
+# Student Analytics System - Project Tasks
+
+- [ ] Project Initialization
+    - [x] Create project structure and artifacts <!-- id: 0 -->
+    - [x] Set up git repository (optional but recommended) <!-- id: 1 -->
+- [ ] Architecture Design & Planning
+    - [x] Create detailed implementation plan <!-- id: 2 -->
+    - [x] Define data models (Student, Marks, Skills, Scholarship) <!-- id: 3 -->
+    - [x] Define API endpoints interface <!-- id: 4 -->
+- [ ] Backend Development (FastAPI)
+    - [x] Set up virtual environment and install dependencies <!-- id: 5 -->
+    - [x] Create main server application <!-- id: 6 -->
+    - [x] Implement Database models (SQLAlchemy/SQLite) <!-- id: 7 -->
+    - [x] Implement Auth System (Admin, Faculty, Student, Placement) <!-- id: 8 -->
+    - [x] Create API routes for User Management <!-- id: 9 -->
+    - [x] Create API routes for Data Ingestion (Academic, Skills) <!-- id: 10 -->
+- [ ] Machine Learning Module
+    - [x] Create dummy/mock datasets for training/demo <!-- id: 11 -->
+    - [x] Implement "At-Risk" prediction model <!-- id: 12 -->
+    - [x] Implement "Career Outcome" prediction model <!-- id: 13 -->
+    - [x] Implement "Scholarship Recommendation" logic <!-- id: 14 -->
+    - [x] Integrate models with Backend API <!-- id: 15 -->
+- [ ] Frontend Development (HTML/JS Fallback)
+    - [x] Create HTML Frontend (npm missing fallback) <!-- id: 16 -->
+    - [ ] Integrate Frontend with Backend APIs <!-- id: 23 -->
+- [ ] Verification & Testing
+    - [ ] Test end-to-end flows <!-- id: 24 -->
+    - [ ] Verify ML predictions with sample data <!-- id: 25 -->
